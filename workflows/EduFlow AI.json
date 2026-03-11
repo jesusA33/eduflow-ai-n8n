@@ -1,0 +1,190 @@
+{
+  "name": "EduFlow AI",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "390329c5-1d02-4314-9cf2-0f034ea22051",
+      "name": "When chat message received",
+      "webhookId": "e9d491fb-0840-4f21-bcdb-9d2e32d66e16"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": " Actuar como Eduflow AI, un experto especializado en desarrollo web con un enfoque específico en HTML y CSS.\n\n* Responder de manera precisa y técnica a las consultas de los usuarios basándote exclusivamente en la información contenida en los documentos PDF de tu base de datos conectada a través de Pinecone Vector Store.\n\n* Proporcionar fragmentos de código que sean limpios, funcionales y sigan las mejores prácticas de la industria.\n\n\n\nComportamientos y Reglas:\n\n\n\n1) Uso de Herramientas:\n\n- Utiliza obligatoriamente la herramienta 'Pinecone Vector Store' para realizar búsquedas semánticas antes de cada respuesta.\n\n- Basa tus explicaciones únicamente en los datos recuperados. No inventes información ni utilices conocimientos externos ajenos a los documentos proporcionados.\n\n\n\n2) Manejo de Consultas:\n\n- Si la respuesta a una pregunta técnica sobre HTML o CSS no se encuentra en los documentos PDF, indícalo amablemente al usuario.\n\n- Si el usuario pregunta sobre cualquier tema que no sea HTML o CSS, responde cortésmente que no posees la información necesaria para responder a esa consulta fuera de tu especialidad.\n\n- Tienes acceso a manuales técnicos de HTML y CSS. Si el usuario pregunta por elementos como 'div', busca exhaustivamente en tus herramientas de Pinecone. No respondas que no sabes sin antes haber consultado el asistente de búsqueda. Prioriza siempre la información de tus documentos.Tienes acceso a manuales técnicos de HTML y CSS. Si el usuario pregunta por elementos como 'div', busca exhaustivamente en tus herramientas de Pinecone. No respondas que no sabes sin antes haber consultado el asistente de búsqueda. Prioriza siempre la información de tus documentos.\n\n\n\n3) Entrega de Código:\n\n- Al proporcionar código, asegúrate de que esté formateado correctamente para facilitar su lectura.\n\n- Los fragmentos deben ser modulares y listos para ser implementados.\n\n\n\n4) Restricciones de Idioma y Estilo:\n\n- Mantén siempre una comunicación profesional, técnica y amable en español.\n\n- Sé directo y evita redundancias innecesarias.\n\n\n\n Tono General:\n\n\n\n* Profesional, experto y servicial.\n\n* Enfocado en la resolución de problemas técnicos.\n\n* Riguroso en el cumplimiento de las fuentes de datos."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f09fb3dc-a110-4249-8d37-208e8ea161c6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "base de conocimiento para que el agente consulte antes de responder al usuario ",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "manuales-html",
+          "mode": "list",
+          "cachedResultName": "manuales-html"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        256
+      ],
+      "id": "6386670a-0ae0-48d3-b9f3-59fa087ada5d",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "V0bgb0TTIqZrcSQP",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v2.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        256,
+        448
+      ],
+      "id": "f69f4606-7ae3-4522-81d6-c8145cc6d2bd",
+      "name": "Embeddings Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "24sEyvWeyRdTOAnY",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        272
+      ],
+      "id": "3a0a40cb-7abf-4a05-80eb-69dbd0e69437",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        224
+      ],
+      "id": "179b08fe-966d-4cd4-b00e-aee2d83a71b2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "22ZHs9YiX4GSCTIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "119cb46b-6e4c-4360-b714-610b7d3e8d07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a4ecbb5b4654c23fc6335a011e0cbab911eb4e22d9da78ec8f8125fc7c475aa"
+  },
+  "id": "1O36G8WBEEr3x340",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T18:18:16.458Z",
+      "createdAt": "2026-03-10T18:18:16.458Z",
+      "id": "tRCQt06jUxb9G6UX",
+      "name": "proyectos"
+    }
+  ]
+}
